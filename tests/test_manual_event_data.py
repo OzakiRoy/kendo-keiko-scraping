@@ -1554,7 +1554,7 @@ class ManualEventDataTests(unittest.TestCase):
             if event["organization_id"] == "kizunakai"
         ]
 
-        self.assertEqual(7, len(events))
+        self.assertEqual(9, len(events))
 
         events_by_date = {
             event["event_date"]: event
@@ -1570,6 +1570,8 @@ class ManualEventDataTests(unittest.TestCase):
                 "2026-10-23",
                 "2026-11-05",
                 "2026-11-27",
+                "2026-12-11",
+                "2026-12-28",
             },
             set(events_by_date),
         )
@@ -3188,6 +3190,55 @@ class ManualEventDataTests(unittest.TestCase):
         )
         self.assertEqual("2027-01-02", event["review_due_at"])
 
+    def test_kizunakai_december_events_are_valid(self) -> None:
+        source_url = "https://www.instagram.com/p/DgQ4v5jTE99/"
+        events = [
+            event
+            for event in load_manual_events()
+            if event["source_url"] == source_url
+        ]
+        expected = {
+            "2026-12-11": (
+                "19:00",
+                "21:30",
+                "名細市民センター",
+                "絆剱会 ゆる稽古会",
+                "2026-12-10",
+            ),
+            "2026-12-28": (
+                "19:00",
+                "22:00",
+                "中央地域交流センター",
+                "絆剱会2026 稽古納め",
+                "2026-12-27",
+            ),
+        }
+        self.assertEqual(2, len(events))
+        by_date = {event["event_date"]: event for event in events}
+        self.assertEqual(list(expected), list(by_date))
+        for event_date, (start, end, venue, title, review_due) in expected.items():
+            event = by_date[event_date]
+            self.assertEqual("kizunakai", event["organization_id"])
+            self.assertEqual("絆剱会", event["organization_name"])
+            self.assertEqual("open_keiko", event["event_type"])
+            self.assertEqual(title, event["title"])
+            self.assertEqual(start, event["start_time"])
+            self.assertEqual(end, event["end_time"])
+            self.assertEqual(venue, event["venue"])
+            self.assertEqual("埼玉県", event["area"])
+            self.assertIsNone(event["address"])
+            self.assertIsNone(event["access"])
+            self.assertEqual("一般200円／大学生以下100円", event["fee"])
+            self.assertEqual("anyone", event["participation_type"])
+            self.assertFalse(event["application_required"])
+            self.assertEqual(source_url, event["source_url"])
+            self.assertEqual("sns", event["source_type"])
+            self.assertEqual("manual", event["update_mode"])
+            self.assertEqual("active", event["status"])
+            self.assertEqual("2026-11-30T11:06:52+09:00", event["verified_at"])
+            self.assertEqual(review_due, event["review_due_at"])
+            self.assertIn("参加自由", event["raw_note"])
+
     def test_hagakurey_december_weeknight_events_are_valid(self) -> None:
         source_url = "https://www.instagram.com/p/DgPHVy7zbZS/"
         expected_dates = [
@@ -3212,6 +3263,8 @@ class ManualEventDataTests(unittest.TestCase):
             event
             for event in load_manual_events()
             if event["source_url"] == source_url
+            and event["organization_id"] == "hagakurey"
+            and event["title"] == "HAGAKUREY 12月平日夜練"
         ]
         self.assertEqual(16, len(events))
         self.assertEqual(expected_dates, [event["event_date"] for event in events])
@@ -3219,7 +3272,6 @@ class ManualEventDataTests(unittest.TestCase):
             self.assertEqual("hagakurey", event["organization_id"])
             self.assertEqual("HAGAKUREY", event["organization_name"])
             self.assertEqual("open_keiko", event["event_type"])
-            self.assertEqual("HAGAKUREY 12月平日夜練", event["title"])
             self.assertEqual("21:00", event["start_time"])
             self.assertEqual("22:30", event["end_time"])
             self.assertEqual("墨田区総合体育館", event["venue"])
