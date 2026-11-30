@@ -2844,9 +2844,16 @@ class ManualEventDataTests(unittest.TestCase):
         )
         self.assertFalse(organization.default_application_required)
 
-        self.assertEqual(3, len(events))
+        self.assertEqual(6, len(events))
         self.assertEqual(
-            ["2026-10-10", "2026-10-18", "2026-10-25"],
+            [
+                "2026-10-10",
+                "2026-10-18",
+                "2026-10-25",
+                "2026-12-05",
+                "2026-12-12",
+                "2026-12-20",
+            ],
             [event["event_date"] for event in events],
         )
 
@@ -2869,6 +2876,24 @@ class ManualEventDataTests(unittest.TestCase):
                 "venue": "金岡公園体育館 小体育室",
                 "review_due_at": "2026-10-24",
             },
+            "2026-12-05": {
+                "event_id": "yuyukai_kendo-20261205-1830-4ac6ab4a",
+                "weekday": "土",
+                "venue": "金岡公園体育館 小体育室",
+                "review_due_at": "2026-12-04",
+            },
+            "2026-12-12": {
+                "event_id": "yuyukai_kendo-20261212-1830-b36a0228",
+                "weekday": "土",
+                "venue": "金岡公園体育館 小体育室",
+                "review_due_at": "2026-12-11",
+            },
+            "2026-12-20": {
+                "event_id": "yuyukai_kendo-20261220-1830-83bc458a",
+                "weekday": "日",
+                "venue": "金岡公園体育館 小体育室",
+                "review_due_at": "2026-12-19",
+            },
         }
 
         for event in events:
@@ -2887,21 +2912,29 @@ class ManualEventDataTests(unittest.TestCase):
             self.assertEqual("500円", event["fee"])
             self.assertFalse(event["application_required"])
             self.assertEqual("contact_required", event["participation_type"])
-            self.assertEqual(
-                "https://www.instagram.com/p/Dd7jpUCzjPr/",
-                event["source_url"],
+            expected_source_url = (
+                "https://www.instagram.com/p/DgQojU3zGwA/"
+                if event["event_date"] >= "2026-12-01"
+                else "https://www.instagram.com/p/Dd7jpUCzjPr/"
             )
+            self.assertEqual(expected_source_url, event["source_url"])
             self.assertEqual("sns", event["source_type"])
             self.assertEqual("manual", event["update_mode"])
             self.assertEqual("active", event["status"])
-            self.assertEqual(
-                "2026-10-06T10:07:14+09:00",
-                event["verified_at"],
+            expected_verified_at = (
+                "2026-11-30T11:06:52+09:00"
+                if event["event_date"] >= "2026-12-01"
+                else "2026-10-06T10:07:14+09:00"
             )
+            self.assertEqual(expected_verified_at, event["verified_at"])
             self.assertEqual(details["review_due_at"], event["review_due_at"])
-            self.assertIn("経験者・リバ剣、大歓迎", event["raw_note"])
-            self.assertIn("参加希望の方はDMまでお気軽にどうぞ", event["raw_note"])
-            self.assertIn("申込必須の明記はなく", event["raw_note"])
+            if event["event_date"] >= "2026-12-01":
+                self.assertIn("経験者・リバ剣歓迎", event["raw_note"])
+                self.assertIn("参加希望者は公式InstagramへDM", event["raw_note"])
+            else:
+                self.assertIn("経験者・リバ剣、大歓迎", event["raw_note"])
+                self.assertIn("参加希望の方はDMまでお気軽にどうぞ", event["raw_note"])
+                self.assertIn("申込必須の明記はなく", event["raw_note"])
 
         index_html = (
             Path(__file__).resolve().parents[1] / "public" / "index.html"
