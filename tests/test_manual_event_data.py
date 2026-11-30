@@ -3188,6 +3188,58 @@ class ManualEventDataTests(unittest.TestCase):
         )
         self.assertEqual("2027-01-02", event["review_due_at"])
 
+    def test_hagakurey_december_weeknight_events_are_valid(self) -> None:
+        source_url = "https://www.instagram.com/p/DgPHVy7zbZS/"
+        expected_dates = [
+            "2026-12-01",
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-08",
+            "2026-12-09",
+            "2026-12-10",
+            "2026-12-11",
+            "2026-12-14",
+            "2026-12-15",
+            "2026-12-17",
+            "2026-12-18",
+            "2026-12-22",
+            "2026-12-23",
+            "2026-12-24",
+            "2026-12-28",
+        ]
+        events = [
+            event
+            for event in load_manual_events()
+            if event["source_url"] == source_url
+        ]
+        self.assertEqual(16, len(events))
+        self.assertEqual(expected_dates, [event["event_date"] for event in events])
+        for event in events:
+            self.assertEqual("hagakurey", event["organization_id"])
+            self.assertEqual("HAGAKUREY", event["organization_name"])
+            self.assertEqual("open_keiko", event["event_type"])
+            self.assertEqual("HAGAKUREY 12月平日夜練", event["title"])
+            self.assertEqual("21:00", event["start_time"])
+            self.assertEqual("22:30", event["end_time"])
+            self.assertEqual("墨田区総合体育館", event["venue"])
+            self.assertEqual("東京都", event["area"])
+            self.assertIsNone(event["address"])
+            self.assertIsNone(event["access"])
+            self.assertIsNone(event["fee"])
+            self.assertEqual("anyone", event["participation_type"])
+            self.assertFalse(event["application_required"])
+            self.assertEqual(source_url, event["source_url"])
+            self.assertEqual("sns", event["source_type"])
+            self.assertEqual("manual", event["update_mode"])
+            self.assertEqual("active", event["status"])
+            self.assertEqual("2026-11-30T11:06:52+09:00", event["verified_at"])
+            self.assertEqual(
+                (date.fromisoformat(event["event_date"]) - timedelta(days=1)).isoformat(),
+                event["review_due_at"],
+            )
+            self.assertIn("途中参加・退出自由", event["raw_note"])
+
 
 if __name__ == "__main__":
     unittest.main()
