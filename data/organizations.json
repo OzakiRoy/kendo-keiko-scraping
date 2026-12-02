@@ -394,5 +394,17 @@
     "public_description": "茨城県結城市で開催される結城尚武館の、年齢・道場を問わず参加できる剣道稽古会の予定を掲載しています。",
     "default_participation_type": "anyone",
     "default_application_required": false
+  },
+  {
+    "organization_id": "njsf_tokyo",
+    "name": "新日本スポーツ連盟東京都連盟",
+    "area": "東京都",
+    "website_url": "https://www.t-njsf.net/tokyo/",
+    "source_type": "official_site",
+    "scraper_type": "manual",
+    "scraper_enabled": false,
+    "event_type": "federation_keiko",
+    "notes": "公式Instagramと公式大会案内を管理者が確認し、手動登録",
+    "public_description": "新日本スポーツ連盟東京都連盟が東京都内で開催する剣道大会・錬成交流個人戦の予定を掲載しています。"
   }
 ]

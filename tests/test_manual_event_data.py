@@ -3414,6 +3414,26 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertFalse(event["application_required"])
         self.assertEqual("https://www.instagram.com/p/DgXgPwYo8ux/", event["source_url"])
 
+    def test_njsf_tokyo_event_is_valid_and_listed(self) -> None:
+        organization = find_organization(load_organizations(), "njsf_tokyo")
+        self.assertEqual("新日本スポーツ連盟東京都連盟", organization.name)
+        self.assertEqual("東京都", organization.area)
+        self.assertEqual("federation_keiko", organization.event_type)
+        event = next(
+            event for event in load_manual_events()
+            if event["organization_id"] == "njsf_tokyo"
+        )
+        self.assertEqual("2027-02-07", event["event_date"])
+        self.assertEqual("剣道大会 錬成交流個人戦", event["title"])
+        self.assertEqual("10:00", event["start_time"])
+        self.assertIsNone(event["end_time"])
+        self.assertEqual("東京武道館 第二武道場", event["venue"])
+        self.assertEqual("東京都", event["area"])
+        self.assertEqual("東京メトロ千代田線 綾瀬駅 徒歩5分", event["access"])
+        self.assertEqual("一般1,800円／高校生1,500円", event["fee"])
+        self.assertEqual("registration_required", event["participation_type"])
+        self.assertTrue(event["application_required"])
+
 
 if __name__ == "__main__":
     unittest.main()
