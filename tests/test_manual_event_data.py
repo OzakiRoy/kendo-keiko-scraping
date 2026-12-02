@@ -3395,6 +3395,25 @@ class ManualEventDataTests(unittest.TestCase):
             )
             self.assertIn("途中参加・退出自由", event["raw_note"])
 
+    def test_yuki_shoubukan_event_is_valid_and_listed(self) -> None:
+        organization = find_organization(load_organizations(), "yuki_shoubukan")
+        self.assertEqual("結城尚武館", organization.name)
+        self.assertEqual("茨城県", organization.area)
+        self.assertEqual("manual", organization.scraper_type)
+        event = next(
+            event for event in load_manual_events()
+            if event["organization_id"] == "yuki_shoubukan"
+        )
+        self.assertEqual("2026-12-31", event["event_date"])
+        self.assertEqual("結城尚武館 年越し稽古", event["title"])
+        self.assertEqual("19:00", event["start_time"])
+        self.assertEqual("21:00", event["end_time"])
+        self.assertEqual("結城東中学校", event["venue"])
+        self.assertEqual("無料", event["fee"])
+        self.assertEqual("anyone", event["participation_type"])
+        self.assertFalse(event["application_required"])
+        self.assertEqual("https://www.instagram.com/p/DgXgPwYo8ux/", event["source_url"])
+
 
 if __name__ == "__main__":
     unittest.main()
