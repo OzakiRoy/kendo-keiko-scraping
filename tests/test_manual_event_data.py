@@ -1460,6 +1460,7 @@ class ManualEventDataTests(unittest.TestCase):
             event
             for event in load_manual_events()
             if event["organization_id"] == "kendo_labo"
+            and event["event_date"] < "2026-12-01"
         ]
 
         self.assertEqual("剣道LABO", organization.name)
@@ -1514,6 +1515,21 @@ class ManualEventDataTests(unittest.TestCase):
             Path(__file__).resolve().parents[1] / "public" / "index.html"
         ).read_text(encoding="utf-8")
         self.assertIn("<h3>剣道LABO</h3>", index_html)
+
+    def test_kendo_labo_december_event_is_valid(self) -> None:
+        event = next(
+            event for event in load_manual_events()
+            if event["organization_id"] == "kendo_labo"
+            and event["event_date"] == "2026-12-26"
+        )
+        self.assertEqual("剣道LABO 稽古会", event["title"])
+        self.assertEqual("15:40", event["start_time"])
+        self.assertEqual("18:40", event["end_time"])
+        self.assertEqual("新宿コズミックセンター剣道場", event["venue"])
+        self.assertEqual("1,000円", event["fee"])
+        self.assertEqual("registration_required", event["participation_type"])
+        self.assertTrue(event["application_required"])
+        self.assertEqual("https://www.instagram.com/p/DgbBmEwT17c/", event["source_url"])
 
 
     def test_waguri_kendo_event_is_valid_and_linked_to_organization(
