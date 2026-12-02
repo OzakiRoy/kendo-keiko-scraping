@@ -1837,6 +1837,7 @@ class ManualEventDataTests(unittest.TestCase):
             event
             for event in load_manual_events()
             if event["organization_id"] == "gozen_kendo"
+            and event["event_date"] < "2026-12-01"
         ]
 
         self.assertEqual("悟禅会", organization.name)
@@ -2049,6 +2050,24 @@ class ManualEventDataTests(unittest.TestCase):
             self.assertIn("火曜日のみ2日前までの事前連絡制", event["raw_note"])
             self.assertIn("荒天時", event["raw_note"])
             self.assertIn("追加・変更", event["raw_note"])
+
+    def test_gozen_kendo_december_events_are_valid(self) -> None:
+        events = [
+            event for event in load_manual_events()
+            if event["organization_id"] == "gozen_kendo"
+            and event["event_date"] >= "2026-12-01"
+        ]
+        self.assertEqual(
+            ["2026-12-03", "2026-12-10", "2026-12-17", "2026-12-23"],
+            [event["event_date"] for event in events],
+        )
+        for event in events:
+            self.assertEqual("悟禅会 稽古会", event["title"])
+            self.assertEqual("contact_required", event["participation_type"])
+            self.assertFalse(event["application_required"])
+            self.assertEqual("https://www.instagram.com/p/DgZ2txYy2GY/", event["source_url"])
+            self.assertIsNone(event["address"])
+            self.assertIsNone(event["access"])
 
 
     def test_iwaki_kamomekai_event_is_valid_and_linked_to_organization(
