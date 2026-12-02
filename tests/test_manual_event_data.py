@@ -2227,6 +2227,7 @@ class ManualEventDataTests(unittest.TestCase):
             event
             for event in load_manual_events()
             if event["organization_id"] == "seikenkai_inzai"
+            and event["event_date"] < "2026-12-01"
         ]
 
         self.assertEqual(11, len(events))
@@ -2322,6 +2323,25 @@ class ManualEventDataTests(unittest.TestCase):
         for event in october_events:
             self.assertIn("面をつけて稽古できる小学生から大人まで参加可能", event["raw_note"])
             self.assertIn("申込不要・参加費無料", event["raw_note"])
+
+    def test_seikenkai_december_events_are_valid(self) -> None:
+        events = [
+            event for event in load_manual_events()
+            if event["organization_id"] == "seikenkai_inzai"
+            and event["event_date"] >= "2026-12-01"
+        ]
+        self.assertEqual(["2026-12-04", "2026-12-11", "2026-12-18"], [e["event_date"] for e in events])
+        for event in events:
+            self.assertEqual("西劔会 12月オープン稽古会", event["title"])
+            self.assertEqual("19:00", event["start_time"])
+            self.assertEqual("21:00", event["end_time"])
+            self.assertEqual("印西市立西の原中学校", event["venue"])
+            self.assertEqual("千葉県", event["area"])
+            self.assertIsNone(event["fee"])
+            self.assertEqual("anyone", event["participation_type"])
+            self.assertFalse(event["application_required"])
+            self.assertEqual("https://www.instagram.com/p/DgXmjfkyv8U/", event["source_url"])
+            self.assertEqual("manual", event["update_mode"])
 
     def test_sempuu_platinum_event_is_valid_and_listed_as_renseikai(
         self,
