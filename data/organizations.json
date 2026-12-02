@@ -382,6 +382,20 @@
     "default_application_required": false
   },
   {
+    "organization_id": "yuki_shoubukan",
+    "name": "結城尚武館",
+    "area": "茨城県",
+    "website_url": "https://www.instagram.com/yu_ki.shoubukan/",
+    "source_type": "sns",
+    "scraper_type": "manual",
+    "scraper_enabled": false,
+    "event_type": "open_keiko",
+    "notes": "公式Instagramの告知を管理者が確認し、手動登録",
+    "public_description": "茨城県結城市で開催される結城尚武館の、年齢・道場を問わず参加できる剣道稽古会の予定を掲載しています。",
+    "default_participation_type": "anyone",
+    "default_application_required": false
+  },
+  {
     "organization_id": "njsf_tokyo",
     "name": "新日本スポーツ連盟東京都連盟",
     "area": "東京都",
