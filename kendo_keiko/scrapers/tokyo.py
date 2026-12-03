@@ -38,8 +38,11 @@ TIME_RANGE_RE = re.compile(
     re.VERBOSE,
 )
 
+# The federation publishes split-year schedules as either
+# ``令和8年4月～令和8年9月`` or ``令和8年10月～令和9年3月``.
+# Match the first half's month instead of assuming every PDF starts in April.
 FISCAL_YEAR_RE = re.compile(
-    r"令和(?P<reiwa_year>\d+)年4月"
+    r"令和(?P<reiwa_year>\d+)年(?:4月|10月)"
 )
 
 

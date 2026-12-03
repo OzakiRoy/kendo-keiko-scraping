@@ -118,6 +118,28 @@ class TokyoScraperTests(unittest.TestCase):
             august_event.note or "",
         )
 
+    def test_parses_second_half_schedule_heading(self) -> None:
+        text = """
+        12月6日 日 大武道場
+        17:30～19:30
+        2月23日 火 大武道場
+        17:30～19:30
+
+        東京都剣道連盟剣道稽古会・合同稽古会日程表
+        令和8年10月～令和9年3月
+        """
+
+        events = parse_joint_practice_events(
+            text,
+            self.organization,
+            "https://example.com/2026-2H-schedule.pdf",
+        )
+
+        self.assertEqual(
+            ["2026-12-06", "2027-02-23"],
+            [event.date for event in events],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
