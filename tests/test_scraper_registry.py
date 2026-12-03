@@ -29,6 +29,7 @@ class ScraperRegistryTests(unittest.TestCase):
         self.assertEqual(
             {
                 "ajkf",
+                "chibakenoukai",
                 "kanagawa",
                 "kent",
                 "kenkyukai",
