@@ -26,6 +26,20 @@
     "public_description": "全日本剣道連盟が全国各地で開催する公式稽古会の予定を掲載しています。"
   },
   {
+    "organization_id": "chibakenoukai",
+    "name": "千葉剣桜会",
+    "area": "千葉県",
+    "website_url": "https://chibakenoukai.wixsite.com/my-site-3",
+    "source_type": "official_site",
+    "scraper_type": "chibakenoukai",
+    "scraper_enabled": true,
+    "event_type": "open_keiko",
+    "notes": "公式Wixサイトの稽古予定表から取得",
+    "public_description": "千葉県柏市の十余二小学校体育館で開催される、千葉剣桜会のビギナーズ稽古会の予定を掲載しています。費用・申込は不要で、どなたでも参加できます。",
+    "default_participation_type": "anyone",
+    "default_application_required": false
+  },
+  {
     "organization_id": "cikubujima_keicokai",
     "name": "竹生島稽古会（剣道稽古会）",
     "area": "滋賀県",
