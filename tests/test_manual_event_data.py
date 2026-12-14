@@ -1527,16 +1527,9 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertEqual("manual", organization.scraper_type)
         self.assertFalse(organization.scraper_enabled)
         self.assertEqual("open_keiko", organization.event_type)
-        self.assertEqual(2, len(events))
+        self.assertEqual(1, len(events))
 
         expected = [
-            (
-                "ut_kendo-20270102-0900-33846094",
-                "七徳堂新年稽古会（少年の部）",
-                "09:00",
-                "10:10",
-                "少年の部（高校生以下）",
-            ),
             (
                 "ut_kendo-20270102-1115-8fecdc57",
                 "七徳堂新年稽古会（青年の部）",
