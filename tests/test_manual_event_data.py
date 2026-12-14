@@ -1372,7 +1372,7 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertEqual("manual", organization.scraper_type)
         self.assertFalse(organization.scraper_enabled)
         self.assertEqual("open_keiko", organization.event_type)
-        self.assertEqual(3, len(events))
+        self.assertEqual(4, len(events))
 
         event = events[0]
         self.assertEqual(
@@ -1446,6 +1446,31 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertIn("決済リンク", october_event["raw_note"])
         self.assertIn("19:15から準備体操", october_event["raw_note"])
 
+        december_event = events[3]
+        self.assertEqual(
+            "kendo_jo_tateyo-20261227-1100-f7f06cdf",
+            december_event["event_id"],
+        )
+        self.assertEqual("12月だれでも道場", december_event["title"])
+        self.assertEqual("2026-12-27", december_event["event_date"])
+        self.assertEqual("日", december_event["weekday"])
+        self.assertEqual("11:00", december_event["start_time"])
+        self.assertEqual("13:00", december_event["end_time"])
+        self.assertEqual("YohaSアリーナ 剣道場", december_event["venue"])
+        self.assertEqual("千葉県", december_event["area"])
+        self.assertIsNone(december_event["address"])
+        self.assertEqual("千葉公園駅", december_event["access"])
+        self.assertEqual("500円", december_event["fee"])
+        self.assertTrue(december_event["application_required"])
+        self.assertEqual("registration_required", december_event["participation_type"])
+        self.assertEqual(
+            "https://www.instagram.com/p/DgpBSJ0klZn/?img_index=1",
+            december_event["source_url"],
+        )
+        self.assertEqual("2026-12-24", december_event["review_due_at"])
+        self.assertIn("高校生以上", december_event["raw_note"])
+        self.assertIn("申込締切は12月25日", december_event["raw_note"])
+
         index_html = (
             Path(__file__).resolve().parents[1] / "public" / "index.html"
         ).read_text(encoding="utf-8")
@@ -1486,6 +1511,58 @@ class ManualEventDataTests(unittest.TestCase):
         for note in ("高校生以上", "フリー参加型の大人稽古会", "締切11/27",
                      "確認メール", "決済リンク", "19:15から準備体操"):
             self.assertIn(note, event["raw_note"])
+
+    def test_ut_kendo_new_year_keiko_is_valid_and_listed(self) -> None:
+        organizations = load_organizations()
+        organization = find_organization(organizations, "ut_kendo")
+        events = [
+            event for event in load_manual_events()
+            if event["organization_id"] == "ut_kendo"
+        ]
+
+        self.assertEqual("東京大学運動会剣道部", organization.name)
+        self.assertEqual("東京都", organization.area)
+        self.assertEqual("https://utkendo.com/", organization.website_url)
+        self.assertEqual("official_site", organization.source_type)
+        self.assertEqual("manual", organization.scraper_type)
+        self.assertFalse(organization.scraper_enabled)
+        self.assertEqual("open_keiko", organization.event_type)
+        self.assertEqual(1, len(events))
+
+        expected = [
+            (
+                "ut_kendo-20270102-1115-8fecdc57",
+                "七徳堂新年稽古会（青年の部）",
+                "11:15",
+                "12:30",
+                "青年の部（大学生・社会人）",
+            ),
+        ]
+        for event, (event_id, title, start, end, division) in zip(events, expected):
+            self.assertEqual(event_id, event["event_id"])
+            self.assertEqual(title, event["title"])
+            self.assertEqual("2027-01-02", event["event_date"])
+            self.assertEqual("土", event["weekday"])
+            self.assertEqual(start, event["start_time"])
+            self.assertEqual(end, event["end_time"])
+            self.assertEqual("東京大学本郷キャンパス 七徳堂", event["venue"])
+            self.assertEqual("東京都", event["area"])
+            self.assertIsNone(event["address"])
+            self.assertIsNone(event["access"])
+            self.assertIsNone(event["fee"])
+            self.assertTrue(event["application_required"])
+            self.assertEqual("registration_required", event["participation_type"])
+            self.assertEqual("https://www.instagram.com/p/Dgo3INCB_kr/", event["source_url"])
+            self.assertEqual("official_site", event["source_type"])
+            self.assertEqual("2026-12-20", event["review_due_at"])
+            self.assertIn(division, event["raw_note"])
+            self.assertIn("部員以外も参加可能", event["raw_note"])
+            self.assertIn("申込締切は2026年12月21日", event["raw_note"])
+
+        index_html = (
+            Path(__file__).resolve().parents[1] / "public" / "index.html"
+        ).read_text(encoding="utf-8")
+        self.assertIn("<h3>東京大学運動会剣道部</h3>", index_html)
 
 
     def test_kendo_labo_event_is_valid_and_linked_to_organization(
@@ -2400,6 +2477,7 @@ class ManualEventDataTests(unittest.TestCase):
         events = [
             event for event in load_manual_events()
             if event["organization_id"] == "seikenkai_inzai"
+            and event["event_date"] < "2026-12-30"
             and event["event_date"] >= "2026-12-01"
         ]
         self.assertEqual(["2026-12-04", "2026-12-11", "2026-12-18"], [e["event_date"] for e in events])
@@ -2414,6 +2492,30 @@ class ManualEventDataTests(unittest.TestCase):
             self.assertFalse(event["application_required"])
             self.assertEqual("https://www.instagram.com/p/DgXmjfkyv8U/", event["source_url"])
             self.assertEqual("manual", event["update_mode"])
+
+    def test_seikenkai_december_30_event_is_valid(self) -> None:
+        events = [
+            event for event in load_manual_events()
+            if event["event_id"] == "seikenkai_inzai-20261230-1900-cc807635"
+        ]
+        self.assertEqual(1, len(events))
+        event = events[0]
+        self.assertEqual("西劔会 12月オープン稽古会", event["title"])
+        self.assertEqual("2026-12-30", event["event_date"])
+        self.assertEqual("水", event["weekday"])
+        self.assertEqual("19:00", event["start_time"])
+        self.assertEqual("21:00", event["end_time"])
+        self.assertEqual("印西市立西の原中学校会場", event["venue"])
+        self.assertEqual("千葉県", event["area"])
+        self.assertIsNone(event["address"])
+        self.assertIsNone(event["access"])
+        self.assertIsNone(event["fee"])
+        self.assertEqual("anyone", event["participation_type"])
+        self.assertFalse(event["application_required"])
+        self.assertEqual("https://www.instagram.com/p/DguPFQ-Byla/", event["source_url"])
+        self.assertEqual("2026-12-29", event["review_due_at"])
+        self.assertIn("12月の稽古納め", event["raw_note"])
+        self.assertIn("誰でも参加可能", event["raw_note"])
 
     def test_sempuu_platinum_event_is_valid_and_listed_as_renseikai(
         self,
@@ -2905,7 +3007,7 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertEqual("adult_renseikai", organization.event_type)
         self.assertEqual("unknown", organization.default_participation_type)
         self.assertIsNone(organization.default_application_required)
-        self.assertEqual(2, len(events))
+        self.assertEqual(3, len(events))
 
         event = events[0]
         self.assertEqual(
@@ -2969,6 +3071,34 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertEqual("2026-10-30", added["review_due_at"])
         self.assertIn("5人制団体戦", added["raw_note"])
         self.assertIn("締切10月31日", added["raw_note"])
+
+        current = events[2]
+        self.assertEqual(
+            "oyaji_no_kendo_renseikai-20270131-0900-b1f4ba10",
+            current["event_id"],
+        )
+        self.assertEqual("親父ノ剣道錬成会26", current["title"])
+        self.assertEqual("2027-01-31", current["event_date"])
+        self.assertEqual("日", current["weekday"])
+        self.assertEqual("09:00", current["start_time"])
+        self.assertEqual("12:30", current["end_time"])
+        self.assertEqual(
+            "蒲郡市民体育センター 武道館3F 剣道場（蒲郡武道館）",
+            current["venue"],
+        )
+        self.assertEqual("愛知県", current["area"])
+        self.assertEqual("愛知県蒲郡市緑町3-69", current["address"])
+        self.assertIsNone(current["access"])
+        self.assertEqual(
+            "1チーム2,500円（1人500円計算）、個人参加・合同枠は1人ワンコイン（メール相談）",
+            current["fee"],
+        )
+        self.assertTrue(current["application_required"])
+        self.assertEqual("registration_required", current["participation_type"])
+        self.assertEqual("https://www.instagram.com/p/DgpVXvWsH5w/", current["source_url"])
+        self.assertEqual("2026-12-24", current["review_due_at"])
+        self.assertIn("5人制団体戦", current["raw_note"])
+        self.assertIn("申込締切は2026年12月25日", current["raw_note"])
 
         self.assertEqual(events, select_events(events, "all"))
         self.assertEqual([], select_events(events, "keiko"))
