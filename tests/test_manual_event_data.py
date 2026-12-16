@@ -418,7 +418,7 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertEqual("眞心会", organization.name)
         self.assertEqual("manual", organization.scraper_type)
         self.assertFalse(organization.scraper_enabled)
-        self.assertEqual(36, len(events))
+        self.assertEqual(44, len(events))
         self.assertEqual(
             [
                 "2026-07-28",
@@ -457,6 +457,14 @@ class ManualEventDataTests(unittest.TestCase):
                 "2026-12-17",
                 "2026-12-22",
                 "2026-12-24",
+                "2027-01-05",
+                "2027-01-07",
+                "2027-01-12",
+                "2027-01-14",
+                "2027-01-19",
+                "2027-01-21",
+                "2027-01-26",
+                "2027-01-28",
             ],
             [event["event_date"] for event in events],
         )
@@ -618,6 +626,65 @@ class ManualEventDataTests(unittest.TestCase):
             )
             self.assertEqual(expected_review_due, event["review_due_at"])
             self.assertIn("2026年12月カレンダー", event["raw_note"])
+
+        january_events = [
+            event
+            for event in events
+            if event["event_date"].startswith("2027-01-")
+        ]
+        self.assertEqual(8, len(january_events))
+        self.assertEqual(
+            [
+                "2027-01-05",
+                "2027-01-07",
+                "2027-01-12",
+                "2027-01-14",
+                "2027-01-19",
+                "2027-01-21",
+                "2027-01-26",
+                "2027-01-28",
+            ],
+            [event["event_date"] for event in january_events],
+        )
+        for event in january_events:
+            event_date = date.fromisoformat(event["event_date"])
+            self.assertEqual("眞心会 通常稽古", event["title"])
+            self.assertEqual(
+                "火" if event_date.weekday() == 1 else "木",
+                event["weekday"],
+            )
+            self.assertEqual("open_keiko", event["event_type"])
+            self.assertEqual("manual", event["update_mode"])
+            self.assertEqual("anyone", event["participation_type"])
+            self.assertFalse(event["application_required"])
+            self.assertEqual("active", event["status"])
+            self.assertEqual("19:30", event["start_time"])
+            self.assertEqual("20:30", event["end_time"])
+            self.assertEqual(
+                "春里中学校屋内体育館1階武道場",
+                event["venue"],
+            )
+            self.assertEqual("埼玉県", event["area"])
+            self.assertEqual(
+                "埼玉県さいたま市見沼区小深作268-19",
+                event["address"],
+            )
+            self.assertEqual(
+                "駐車場あり（正門・北門・西門の3か所）",
+                event["access"],
+            )
+            self.assertEqual("会費不要", event["fee"])
+            self.assertEqual(
+                "https://magokorokai.crayonsite.com/",
+                event["source_url"],
+            )
+            self.assertEqual("official_site", event["source_type"])
+            self.assertEqual(
+                "2026-12-16T12:14:24+09:00",
+                event["verified_at"],
+            )
+            self.assertEqual("2027-01-04", event["review_due_at"])
+            self.assertIn("2027年1月カレンダー", event["raw_note"])
 
         existing_events = [
             event for event in events if event["event_date"] < "2026-10-01"
