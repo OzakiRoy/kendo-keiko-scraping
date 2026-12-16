@@ -3693,7 +3693,7 @@ class ManualEventDataTests(unittest.TestCase):
             self.assertEqual("三田村道場 稽古", event["title"])
             self.assertEqual("open_keiko", event["event_type"])
             self.assertEqual("20:00", event["start_time"])
-            self.assertIsNone(event["end_time"])
+            self.assertEqual("21:00", event["end_time"])
             self.assertEqual("武山幼稚園", event["venue"])
             self.assertEqual("神奈川県", event["area"])
             self.assertEqual(
@@ -3715,7 +3715,7 @@ class ManualEventDataTests(unittest.TestCase):
             self.assertEqual("2027-01-15", event["review_due_at"])
             self.assertIn("出稽古大歓迎", event["raw_note"])
             self.assertIn("基本打ち", event["raw_note"])
-            self.assertIn("終了時刻", event["raw_note"])
+            self.assertIn("一般は20:00〜21:00", event["raw_note"])
 
         index_html = (
             Path(__file__).resolve().parents[1] / "public" / "index.html"
