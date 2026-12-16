@@ -432,5 +432,19 @@
     "event_type": "open_keiko",
     "notes": "公式Instagramの告知と公式サイト案内を管理者が確認し、手動登録",
     "public_description": "東京大学運動会剣道部が東京大学本郷キャンパスで開催する、部員以外も参加できる新年稽古会の予定を掲載しています。"
+  },
+  {
+    "organization_id": "mitamura_doujyo",
+    "name": "三田村道場",
+    "area": "神奈川県",
+    "website_url": "https://www.instagram.com/mitamura_doujyo/",
+    "source_type": "sns",
+    "scraper_type": "manual",
+    "scraper_enabled": false,
+    "event_type": "open_keiko",
+    "notes": "主催者DMと公式Instagramを管理者が確認し、手動登録",
+    "public_description": "三田村道場が神奈川県横須賀市で開催する、出稽古歓迎の稽古予定を掲載しています。",
+    "default_participation_type": "anyone",
+    "default_application_required": false
   }
 ]

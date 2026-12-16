@@ -3656,6 +3656,72 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertEqual("registration_required", event["participation_type"])
         self.assertTrue(event["application_required"])
 
+    def test_mitamura_doujyo_recurring_keiko_is_valid_and_listed(self) -> None:
+        organization = find_organization(load_organizations(), "mitamura_doujyo")
+        events = [
+            event
+            for event in load_manual_events()
+            if event["organization_id"] == "mitamura_doujyo"
+        ]
+        expected_dates = [
+            "2026-12-19",
+            "2026-12-22",
+            "2026-12-26",
+            "2026-12-29",
+            "2027-01-02",
+            "2027-01-05",
+            "2027-01-09",
+            "2027-01-12",
+            "2027-01-16",
+        ]
+
+        self.assertEqual("三田村道場", organization.name)
+        self.assertEqual("神奈川県", organization.area)
+        self.assertEqual(
+            "https://www.instagram.com/mitamura_doujyo/",
+            organization.website_url,
+        )
+        self.assertEqual("sns", organization.source_type)
+        self.assertEqual("manual", organization.scraper_type)
+        self.assertFalse(organization.scraper_enabled)
+        self.assertEqual("open_keiko", organization.event_type)
+        self.assertEqual("anyone", organization.default_participation_type)
+        self.assertFalse(organization.default_application_required)
+        self.assertEqual(expected_dates, [event["event_date"] for event in events])
+
+        for event in events:
+            self.assertEqual("三田村道場 稽古", event["title"])
+            self.assertEqual("open_keiko", event["event_type"])
+            self.assertEqual("20:00", event["start_time"])
+            self.assertIsNone(event["end_time"])
+            self.assertEqual("武山幼稚園", event["venue"])
+            self.assertEqual("神奈川県", event["area"])
+            self.assertEqual(
+                "〒238-0311 神奈川県横須賀市太田和１丁目１２−１",
+                event["address"],
+            )
+            self.assertIsNone(event["access"])
+            self.assertIsNone(event["fee"])
+            self.assertEqual("anyone", event["participation_type"])
+            self.assertFalse(event["application_required"])
+            self.assertEqual(
+                "https://www.instagram.com/mitamura_doujyo/",
+                event["source_url"],
+            )
+            self.assertEqual("sns", event["source_type"])
+            self.assertEqual("manual", event["update_mode"])
+            self.assertEqual("active", event["status"])
+            self.assertEqual("2026-12-16T11:22:04+09:00", event["verified_at"])
+            self.assertEqual("2027-01-15", event["review_due_at"])
+            self.assertIn("出稽古大歓迎", event["raw_note"])
+            self.assertIn("基本打ち", event["raw_note"])
+            self.assertIn("終了時刻", event["raw_note"])
+
+        index_html = (
+            Path(__file__).resolve().parents[1] / "public" / "index.html"
+        ).read_text(encoding="utf-8")
+        self.assertIn("<h3>三田村道場</h3>", index_html)
+
 
 if __name__ == "__main__":
     unittest.main()
