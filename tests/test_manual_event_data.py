@@ -631,14 +631,13 @@ class ManualEventDataTests(unittest.TestCase):
             event
             for event in events
             if event["event_date"].startswith("2027-01-")
+            and event["status"] == "active"
         ]
-        self.assertEqual(8, len(january_events))
+        self.assertEqual(6, len(january_events))
         self.assertEqual(
             [
                 "2027-01-05",
                 "2027-01-07",
-                "2027-01-12",
-                "2027-01-14",
                 "2027-01-19",
                 "2027-01-21",
                 "2027-01-26",
@@ -685,6 +684,16 @@ class ManualEventDataTests(unittest.TestCase):
             )
             self.assertEqual("2027-01-04", event["review_due_at"])
             self.assertIn("2027年1月カレンダー", event["raw_note"])
+
+        archived_january_events = [
+            event
+            for event in events
+            if event["event_date"] in {"2027-01-12", "2027-01-14"}
+        ]
+        self.assertEqual(2, len(archived_january_events))
+        self.assertTrue(
+            all(event["status"] == "archived" for event in archived_january_events)
+        )
 
         existing_events = [
             event for event in events if event["event_date"] < "2026-10-01"
