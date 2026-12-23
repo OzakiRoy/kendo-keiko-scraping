@@ -245,8 +245,12 @@ class ManualEventDataTests(unittest.TestCase):
             for event in load_manual_events()
             if event["organization_id"] == "bochibochikai"
         ]
-        self.assertEqual(1, len(events))
-        event = events[0]
+        self.assertEqual(4, len(events))
+        event = next(
+            event
+            for event in events
+            if event["event_date"] == "2026-11-21"
+        )
         self.assertEqual("ぼちぼち会 オープン稽古会", event["title"])
         self.assertEqual("open_keiko", event["event_type"])
         self.assertEqual("2026-11-21", event["event_date"])
@@ -285,6 +289,38 @@ class ManualEventDataTests(unittest.TestCase):
             Path(__file__).resolve().parents[1] / "public" / "index.html"
         ).read_text(encoding="utf-8")
         self.assertIn("<h3>ぼちぼち会</h3>", index_html)
+
+    def test_bochibochikai_january_schedule_from_official_post(self) -> None:
+        events = [
+            event
+            for event in load_manual_events()
+            if event["organization_id"] == "bochibochikai"
+            and event["event_date"].startswith("2027-01-")
+        ]
+        self.assertEqual(3, len(events))
+        self.assertEqual(
+            ["2027-01-13", "2027-01-20", "2027-01-27"],
+            [event["event_date"] for event in events],
+        )
+        for event in events:
+            self.assertEqual("ぼちぼち会 オープン稽古会", event["title"])
+            self.assertEqual("水", event["weekday"])
+            self.assertEqual("19:30", event["start_time"])
+            self.assertEqual("21:30", event["end_time"])
+            self.assertIsNone(event["venue"])
+            self.assertEqual("茨城県", event["area"])
+            self.assertIsNone(event["address"])
+            self.assertIsNone(event["access"])
+            self.assertIsNone(event["fee"])
+            self.assertTrue(event["application_required"])
+            self.assertEqual("contact_required", event["participation_type"])
+            self.assertEqual(
+                "https://www.instagram.com/p/Dg86U1nzb_e/",
+                event["source_url"],
+            )
+            self.assertEqual("2027-01-12", event["review_due_at"])
+            self.assertIn("一般のみの受付", event["raw_note"])
+            self.assertIn("会場・住所・アクセス・料金", event["raw_note"])
 
     def test_kenen_events_are_valid_and_linked_to_organization(self) -> None:
         organizations = load_organizations()
