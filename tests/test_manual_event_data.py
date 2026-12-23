@@ -3834,6 +3834,48 @@ class ManualEventDataTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("<h3>三田村道場</h3>", index_html)
 
+    def test_kusanan_kendo_open_keiko_has_official_details(self) -> None:
+        organizations = load_organizations()
+        organization = find_organization(organizations, "kusanan_kendo")
+        self.assertEqual("草加南高校剣道部", organization.name)
+        self.assertIsNone(organization.area)
+        self.assertEqual(
+            "https://www.instagram.com/kusanan_kendo/",
+            organization.website_url,
+        )
+        self.assertEqual("open_keiko", organization.event_type)
+        self.assertEqual("anyone", organization.default_participation_type)
+        self.assertFalse(organization.default_application_required)
+
+        events = [
+            event
+            for event in load_manual_events()
+            if event["organization_id"] == "kusanan_kendo"
+        ]
+        self.assertEqual(1, len(events))
+        event = events[0]
+        self.assertEqual("kusanan_kendo-20261228-1000-b5e0a806", event["event_id"])
+        self.assertEqual("草加南高校剣道部 オープン稽古会", event["title"])
+        self.assertEqual("open_keiko", event["event_type"])
+        self.assertEqual("2026-12-28", event["event_date"])
+        self.assertEqual("月", event["weekday"])
+        self.assertEqual("10:00", event["start_time"])
+        self.assertIsNone(event["end_time"])
+        self.assertEqual("本校剣道場", event["venue"])
+        self.assertIsNone(event["area"])
+        self.assertIsNone(event["address"])
+        self.assertIsNone(event["access"])
+        self.assertIsNone(event["fee"])
+        self.assertFalse(event["application_required"])
+        self.assertEqual("anyone", event["participation_type"])
+        self.assertEqual(
+            "https://www.instagram.com/p/DhIRqRZqYKo/",
+            event["source_url"],
+        )
+        self.assertEqual("2026-12-27", event["review_due_at"])
+        self.assertIn("老若男女問わず", event["raw_note"])
+        self.assertIn("午前中", event["raw_note"])
+
 
 if __name__ == "__main__":
     unittest.main()
