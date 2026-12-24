@@ -460,5 +460,19 @@
     "public_description": "草加南高校剣道部が案内する、老若男女の剣士が参加できるオープン稽古会の予定を掲載しています。",
     "default_participation_type": "anyone",
     "default_application_required": false
+  },
+  {
+    "organization_id": "jishinjuku",
+    "name": "慈心塾（じしんじゅく）",
+    "area": "千葉県",
+    "website_url": "https://www.facebook.com/share/1AQvUtgT93/",
+    "source_type": "sns",
+    "scraper_type": "manual",
+    "scraper_enabled": false,
+    "event_type": "open_keiko",
+    "notes": "主催者DMと公式Facebookページを管理者が確認し、手動登録",
+    "public_description": "慈心塾（じしんじゅく）が千葉県成田市で開催する、老若男女・熟練度を問わず参加できる稽古納め会の予定を掲載しています。",
+    "default_participation_type": "anyone",
+    "default_application_required": false
   }
 ]

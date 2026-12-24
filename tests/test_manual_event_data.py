@@ -3876,6 +3876,66 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertIn("老若男女問わず", event["raw_note"])
         self.assertIn("午前中", event["raw_note"])
 
+    def test_jishinjuku_year_end_keiko_is_valid_and_listed(self) -> None:
+        organization = find_organization(load_organizations(), "jishinjuku")
+        self.assertEqual("慈心塾（じしんじゅく）", organization.name)
+        self.assertEqual("千葉県", organization.area)
+        self.assertEqual(
+            "https://www.facebook.com/share/1AQvUtgT93/",
+            organization.website_url,
+        )
+        self.assertEqual("sns", organization.source_type)
+        self.assertEqual("manual", organization.scraper_type)
+        self.assertFalse(organization.scraper_enabled)
+        self.assertEqual("open_keiko", organization.event_type)
+        self.assertEqual("anyone", organization.default_participation_type)
+        self.assertFalse(organization.default_application_required)
+
+        events = [
+            event
+            for event in load_manual_events()
+            if event["organization_id"] == "jishinjuku"
+        ]
+        self.assertEqual(1, len(events))
+        event = events[0]
+        self.assertEqual(
+            "jishinjuku-20261230-0900-43ce9f53",
+            event["event_id"],
+        )
+        self.assertEqual(
+            "慈心塾presents 2026爆絶稽古納め〜踊り狂っちゃえ〜",
+            event["title"],
+        )
+        self.assertEqual("open_keiko", event["event_type"])
+        self.assertEqual("2026-12-30", event["event_date"])
+        self.assertEqual("水", event["weekday"])
+        self.assertEqual("09:00", event["start_time"])
+        self.assertEqual("15:00", event["end_time"])
+        self.assertEqual("成田市立公津の杜小学校体育館", event["venue"])
+        self.assertEqual("千葉県", event["area"])
+        self.assertIsNone(event["address"])
+        self.assertIsNone(event["access"])
+        self.assertEqual("500円", event["fee"])
+        self.assertEqual("anyone", event["participation_type"])
+        self.assertFalse(event["application_required"])
+        self.assertEqual(
+            "https://www.facebook.com/share/1AQvUtgT93/",
+            event["source_url"],
+        )
+        self.assertEqual("sns", event["source_type"])
+        self.assertEqual("manual", event["update_mode"])
+        self.assertEqual("active", event["status"])
+        self.assertEqual("2026-12-24T09:51:00+09:00", event["verified_at"])
+        self.assertEqual("2026-12-29", event["review_due_at"])
+        self.assertIn("主催者DM", event["raw_note"])
+        self.assertIn("当日受付", event["raw_note"])
+        self.assertIn("住所・アクセスは公式情報で確認できない", event["raw_note"])
+
+        index_html = (
+            Path(__file__).resolve().parents[1] / "public" / "index.html"
+        ).read_text(encoding="utf-8")
+        self.assertIn("<h3>慈心塾（じしんじゅく）</h3>", index_html)
+
 
 if __name__ == "__main__":
     unittest.main()
