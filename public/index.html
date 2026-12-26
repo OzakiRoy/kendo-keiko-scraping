@@ -972,6 +972,12 @@
     </div>
     <figure class="home-hero__photo">
       <img src="/assets/hero-keiko.jpg" width="1363" height="1154" alt="剣道の稽古風景">
+      <!-- HOME_EVENT_META_START -->
+      <div class="home-hero__meta" aria-label="掲載イベント件数と更新日">
+        <strong class="meta-count"><span class="meta-count-number">-</span>件掲載</strong>
+        <span class="meta-updated">更新日時: -</span>
+      </div>
+      <!-- HOME_EVENT_META_END -->
     </figure>
   </section>
   <!-- HOME_HERO_END -->
@@ -980,7 +986,11 @@
     <!-- CATEGORY_INTRO_START --><!-- CATEGORY_INTRO_END -->
     <div class="page-meta">
       <!-- EVENT_META_START -->
-      <div class="meta" id="meta">稽古会情報を読み込んでいます...</div>
+      <div class="meta" id="meta">
+        <span class="meta-updated" id="meta-updated">稽古会情報を読み込んでいます...</span>
+        <span class="meta-separator" aria-hidden="true">・</span>
+        <strong class="meta-count"><span class="meta-count-number">-</span>件掲載</strong>
+      </div>
       <!-- EVENT_META_END -->
     </div>
     <!-- LISTING_NAV_START -->
@@ -1000,6 +1010,20 @@
         <h2 id="search-heading">稽古会・錬成会を探す</h2>
       </div>
 
+      <button class="mobile-filter-trigger" id="mobile-filter-trigger" type="button" aria-haspopup="dialog" aria-controls="filter-details" aria-expanded="false">
+        <span>絞り込み条件</span>
+        <span class="mobile-filter-trigger__summary" id="filter-trigger-summary">条件指定なし</span>
+      </button>
+      <div class="filter-modal-backdrop" id="filter-modal-backdrop" hidden></div>
+      <div class="filter-details" id="filter-details" role="dialog" aria-modal="true" aria-labelledby="filter-dialog-title" aria-hidden="true" tabindex="-1">
+        <div class="filter-sheet-header">
+          <div class="filter-sheet-handle" aria-hidden="true"></div>
+          <div class="filter-sheet-title-row">
+            <h2 class="filter-sheet-title" id="filter-dialog-title">絞り込み条件</h2>
+            <button class="filter-sheet-close" id="filter-sheet-close" type="button" aria-label="絞り込みを閉じる">×</button>
+          </div>
+        </div>
+        <div class="filter-sheet-body">
       <!-- KIND_FILTER_START -->
       <fieldset class="kind-filter"><legend>種別</legend>
         <div class="kind-buttons">
@@ -1057,6 +1081,12 @@
           <button class="reset-button" id="clear-filters" type="button" disabled>条件をすべて解除</button>
         </div>
       </div>
+        </div>
+        <div class="filter-sheet-footer">
+          <button class="filter-sheet-reset" id="mobile-clear-filters" type="button">条件を解除</button>
+          <button class="filter-sheet-apply" id="filter-sheet-apply" type="button">0件のイベントを表示</button>
+        </div>
+      </div>
     </section>
 
     <section class="events-section" aria-labelledby="events-heading">
@@ -1065,9 +1095,7 @@
           <span class="section-heading__en">SCHEDULE</span>
           <h2 id="events-heading">開催予定のイベント</h2>
         </div>
-        <!-- EVENT_COUNT_START -->
-        <div class="count" id="count">0件掲載中</div>
-        <!-- EVENT_COUNT_END -->
+        <!-- EVENT_COUNT_START --><div class="count" id="count">-件掲載中</div><!-- EVENT_COUNT_END -->
       </div>
 
       <div class="cards" id="cards">
@@ -1383,6 +1411,121 @@
       return `${event.event_date || ""}${weekday}`;
     }
 
+    function formatGeneratedAt(value) {
+      const date = isoDate(value);
+      if (!date) return "更新日時: -";
+      const [, , month, day] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+      return `${Number(month)}月${Number(day)}日更新`;
+    }
+
+    function updateMeta(generatedAt, count, suffix = "掲載") {
+      document.querySelectorAll(".meta-updated").forEach((element) => {
+        element.textContent = formatGeneratedAt(generatedAt);
+      });
+      document.querySelectorAll(".meta-count-number").forEach((element) => {
+        element.textContent = Number(count);
+      });
+      document.querySelectorAll(".meta-count").forEach((element) => {
+        element.lastChild.textContent = `件${suffix}`;
+      });
+    }
+
+    let filterReturnFocus = null;
+
+    function filterFocusableElements() {
+      return [...document.querySelectorAll(
+        "#filter-details button, #filter-details input, #filter-details select"
+      )].filter(element => !element.disabled && element.getClientRects().length > 0);
+    }
+
+    function openFilterSheet() {
+      const details = document.getElementById("filter-details");
+      const backdrop = document.getElementById("filter-modal-backdrop");
+      const trigger = document.getElementById("mobile-filter-trigger");
+      const closeButton = document.getElementById("filter-sheet-close");
+      if (!details || !backdrop || !trigger || !closeButton) return;
+
+      filterReturnFocus = document.activeElement;
+      backdrop.hidden = false;
+      backdrop.classList.add("is-open");
+      details.classList.add("is-open");
+      details.setAttribute("aria-hidden", "false");
+      trigger.setAttribute("aria-expanded", "true");
+      document.body.classList.add("filter-modal-open");
+      closeButton.focus();
+    }
+
+    function closeFilterSheet() {
+      const details = document.getElementById("filter-details");
+      const backdrop = document.getElementById("filter-modal-backdrop");
+      const trigger = document.getElementById("mobile-filter-trigger");
+      if (!details || !backdrop || !trigger) return;
+
+      details.classList.remove("is-open");
+      details.setAttribute("aria-hidden", "true");
+      backdrop.classList.remove("is-open");
+      backdrop.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("filter-modal-open");
+      if (filterReturnFocus && typeof filterReturnFocus.focus === "function") {
+        filterReturnFocus.focus();
+      }
+    }
+
+    function setupFilterModal() {
+      const details = document.getElementById("filter-details");
+      const trigger = document.getElementById("mobile-filter-trigger");
+      const closeButton = document.getElementById("filter-sheet-close");
+      const applyButton = document.getElementById("filter-sheet-apply");
+      const resetButton = document.getElementById("mobile-clear-filters");
+      const backdrop = document.getElementById("filter-modal-backdrop");
+      if (!details || !trigger || !closeButton || !applyButton || !resetButton || !backdrop) return;
+
+      const isMobile = window.matchMedia("(max-width: 520px)").matches;
+      details.setAttribute("aria-hidden", String(isMobile));
+      details.setAttribute("aria-modal", String(isMobile));
+      if (!isMobile) return;
+
+      trigger.addEventListener("click", openFilterSheet);
+      closeButton.addEventListener("click", closeFilterSheet);
+      applyButton.addEventListener("click", closeFilterSheet);
+      resetButton.addEventListener("click", () => resetFilters());
+      backdrop.addEventListener("click", (event) => {
+        if (event.target === backdrop) closeFilterSheet();
+      });
+      details.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeFilterSheet();
+          return;
+        }
+        if (event.key !== "Tab") return;
+        const focusable = filterFocusableElements();
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+    }
+
+    function updateFilterSheetCount(count, filterLabels) {
+      const applyButton = document.getElementById("filter-sheet-apply");
+      const triggerSummary = document.getElementById("filter-trigger-summary");
+      const hasFilters = filterLabels.length > 0;
+      if (applyButton) applyButton.textContent = `${Number(count)}件のイベントを表示`;
+      if (triggerSummary) {
+        triggerSummary.textContent = hasFilters
+          ? `${Number(count)}件表示中`
+          : `${Number(count)}件`;
+      }
+    }
+
     function formatTime(event) {
       if (event.start_time && event.end_time) {
         return `${event.start_time} - ${event.end_time}`;
@@ -1639,11 +1782,19 @@
       });
       const hasFilters = filterLabels.length > 0;
 
-      document.getElementById("count").textContent = `${events.length}件表示中`;
+      updateMeta(
+        document.getElementById("meta-updated").dataset.generatedAt || "",
+        events.length,
+        hasFilters ? "表示中" : "掲載",
+      );
+      document.getElementById("count").textContent = hasFilters
+        ? `${events.length}件表示中`
+        : `${events.length}件掲載中`;
       document.getElementById("filter-summary").textContent = hasFilters
         ? `選択中: ${filterLabels.join(" / ")} / ${events.length}件`
         : `条件指定なし / ${events.length}件`;
       document.getElementById("clear-filters").disabled = !hasFilters;
+      updateFilterSheetCount(events.length, filterLabels);
 
       const cards = document.getElementById("cards");
       cards.innerHTML = "";
@@ -1726,8 +1877,9 @@
         });
         generatedDate = isoDate(payload.generated_at);
 
-        document.getElementById("meta").textContent =
-          `生成日時: ${payload.generated_at || "-"} / 件数: ${allEvents.length}`;
+        document.getElementById("meta-updated").dataset.generatedAt = payload.generated_at || "";
+        updateMeta(payload.generated_at, allEvents.length);
+        setupFilterModal();
 
         document.querySelectorAll("[data-category]").forEach(button => {
           button.addEventListener("click", () => { setCategory(button.dataset.category); render(); });
@@ -1750,8 +1902,10 @@
           () => resetFilters()
         );
       } catch (error) {
-        document.getElementById("meta").textContent =
+        document.querySelectorAll(".meta-updated").forEach((element) => {
+          element.textContent =
           "最新データの読み込みに失敗しました。掲載済み情報を表示しています。";
+        });
 
         const cards = document.getElementById("cards");
         if (!cards.querySelector(".card, .empty")) {

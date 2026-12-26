@@ -59,7 +59,8 @@ class StaticSiteTests(unittest.TestCase):
         first = rendered.index("2026-08-01(土)")
         second = rendered.index("2026-08-02(日)")
         self.assertLess(first, second)
-        self.assertIn("掲載件数: 2件", rendered)
+        self.assertIn("7月21日更新", rendered)
+        self.assertIn('class="meta-count-number">2', rendered)
         self.assertIn("2件掲載中", rendered)
         self.assertIn("A団体&lt;script&gt;", rendered)
         self.assertIn("合同稽古 &amp; 交流会", rendered)
@@ -183,6 +184,8 @@ class StaticSiteTests(unittest.TestCase):
         self.assertIn('data-date-shortcut="month" aria-pressed="false">今月</button>', self.template)
         self.assertIn('id="filter-summary"', self.template)
         self.assertIn('id="clear-filters"', self.template)
+        self.assertIn('id="mobile-filter-trigger"', self.template)
+        self.assertIn('id="filter-sheet-apply"', self.template)
 
     def test_client_filter_logic_combines_existing_and_new_conditions(self) -> None:
         self.assertIn('if (org && event.organization_name !== org)', self.template)
@@ -192,6 +195,9 @@ class StaticSiteTests(unittest.TestCase):
         self.assertIn('matchesKeyword(event, keyword)', self.template)
         self.assertIn('function setDateShortcut(shortcut)', self.template)
         self.assertIn('button.setAttribute("aria-pressed", String(selected))', self.template)
+        self.assertIn('function openFilterSheet()', self.template)
+        self.assertIn('function closeFilterSheet()', self.template)
+        self.assertIn('updateFilterSheetCount(events.length, filterLabels)', self.template)
         self.assertIn('data-reset-filters', self.template)
 
     def test_static_render_keeps_filter_controls_and_all_event_cards(self) -> None:
@@ -200,6 +206,8 @@ class StaticSiteTests(unittest.TestCase):
         self.assertIn('id="area"', rendered)
         self.assertIn('id="participation"', rendered)
         self.assertIn('data-date-shortcut="weekend"', rendered)
+        self.assertIn('class="home-hero__meta"', rendered)
+        self.assertIn('class="filter-modal-backdrop"', rendered)
         self.assertIn('2026-08-01(土)', rendered)
         self.assertIn('2026-08-02(日)', rendered)
 
@@ -213,7 +221,8 @@ class StaticSiteTests(unittest.TestCase):
             self.template,
             {"generated_at": "2026-07-21T10:30:00+09:00", "events": []},
         )
-        self.assertIn("掲載件数: 0件", rendered)
+        self.assertIn("7月21日更新", rendered)
+        self.assertIn('class="meta-count-number">0', rendered)
         self.assertIn("現在掲載中のイベントはありません。", rendered)
 
     def test_rejects_invalid_events_shape(self) -> None:
