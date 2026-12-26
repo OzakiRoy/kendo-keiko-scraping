@@ -21,6 +21,8 @@ from kendo_keiko.listing import (
 
 EVENT_META_START = "<!-- EVENT_META_START -->"
 EVENT_META_END = "<!-- EVENT_META_END -->"
+HOME_EVENT_META_START = "<!-- HOME_EVENT_META_START -->"
+HOME_EVENT_META_END = "<!-- HOME_EVENT_META_END -->"
 EVENT_COUNT_START = "<!-- EVENT_COUNT_START -->"
 EVENT_COUNT_END = "<!-- EVENT_COUNT_END -->"
 EVENT_CARDS_START = "<!-- EVENT_CARDS_START -->"
@@ -86,6 +88,13 @@ def _iso_date(value: object) -> dt.date | None:
         return dt.date.fromisoformat(text[:10])
     except ValueError:
         return None
+
+
+def format_generated_at(value: object) -> str:
+    parsed = _iso_date(value)
+    if parsed is None:
+        return "更新日時: -"
+    return f"{parsed.month}月{parsed.day}日更新"
 
 
 def participation_type_for_display(event: dict[str, Any]) -> str:
@@ -321,11 +330,32 @@ def render_static_index(
         end_marker=EVENT_META_END,
         content=(
             '      <div class="meta" id="meta">'
-            f'更新日時: {escape(generated_at, quote=True)} / '
-            f'掲載件数: {event_count}件</div>'
+            f'<span class="meta-updated" id="meta-updated">'
+            f'{escape(format_generated_at(generated_at), quote=True)}</span>'
+            '<span class="meta-separator" aria-hidden="true">・</span>'
+            '<strong class="meta-count">'
+            f'<span class="meta-count-number">{event_count}</span>件掲載'
+            '</strong></div>'
         ),
         indent="      ",
     )
+    if category == "all" and HOME_EVENT_META_START in html:
+        html = _replace_marked_content(
+            html,
+            start_marker=HOME_EVENT_META_START,
+            end_marker=HOME_EVENT_META_END,
+            content=(
+                '      <div class="home-hero__meta" '
+                'aria-label="掲載イベント件数と更新日">'
+                '<strong class="meta-count">'
+                f'<span class="meta-count-number">{event_count}</span>件掲載'
+                '</strong>'
+                f'<span class="meta-updated">'
+                f'{escape(format_generated_at(generated_at), quote=True)}</span>'
+                '</div>'
+            ),
+            indent="      ",
+        )
     html = _replace_marked_content(
         html,
         start_marker=EVENT_COUNT_START,
