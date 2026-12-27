@@ -19,7 +19,7 @@ Step Functions Standard Workflow
        └─ sitemap.xml
 ```
 
-同じZIPパッケージを3つのLambda関数へデプロイし、Handlerだけを分ける。
+同じZIPパッケージを3つのLambda関数へデプロイし、Handlerだけを分ける。取得対象や共通テンプレートを変更した場合は、3つを同じmainから更新する。
 
 | 責務 | Handler |
 |---|---|
@@ -27,7 +27,7 @@ Step Functions Standard Workflow
 | 1団体を取得してDynamoDBへ保存 | `scraper_worker_handler.lambda_handler` |
 | 公開ファイルを生成 | `publisher_handler.lambda_handler` |
 
-既存の `lambda_function.lambda_handler` は、本番切り替えとロールバック確認が終わるまで残す。
+既存の `lambda_function.lambda_handler` は `KendoKeikoScraper` のRollback用として残す。`KendoKeikoScraperDaily` は通常運用では無効化し、Workflowと同時に有効化しない。
 
 ## workerの結果
 
