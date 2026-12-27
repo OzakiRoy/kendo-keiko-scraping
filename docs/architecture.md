@@ -1,60 +1,40 @@
 # アーキテクチャ
 
-## 初期MVP
+## 本番の配信と定時公開
 
 ```text
 Route 53
   ↓
-CloudFront
-  ├─ AWS WAF
-  ├─ S3 frontend
-  └─ API Gateway
-        ↓
-      Lambda
-        ↓
-      DynamoDB
+CloudFront + WAF
+  ↓
+S3（静的サイト）
+
+EventBridge Scheduler（毎日05:00 JST）
+  ↓
+KendoKeikoScraperWorkflow（Step Functions Standard）
+  ├─ KendoKeikoListSources
+  ├─ KendoKeikoScraperWorker × 有効な取得元
+  └─ KendoKeikoPublisher
+       ↓
+     S3 events.json / 5一覧ページ / sitemap / 公開アセット
 ```
 
-## スクレイピング定期実行
+Workflowは取得元ごとに処理し、一部の取得失敗があっても成功した取得結果と既存データを使ってPublisherを実行します。全取得元が失敗した場合は公開を行いません。
 
-初期:
+`KendoKeikoScraperDaily`は旧式の直接実行経路です。通常運用では無効化し、Rollback用にLambdaとScheduler設定を保持します。Workflowと同時に有効化すると、異なるテンプレートやデータでS3を上書きするため、同時利用しません。
+
+## データの流れ
 
 ```text
-EventBridge Scheduler
-  ↓
-Lambda scrape_job
-  ↓
-DynamoDB
+公式サイト
+  ↓ スクレイパー
+DynamoDB（自動取得イベント）
+                          ┐
+data/manual_events.json ──┴→ Publisher（統合・静的生成）→ S3 → CloudFront
 ```
 
-対象団体が増えたり、headless browser が必要になった場合:
+手動イベントはDynamoDBへ複製せず、Git管理JSONをPublisherが読み込みます。
 
-```text
-EventBridge Scheduler
-  ↓
-ECS Fargate Scheduled Task
-  ↓
-DynamoDB
-```
+## Lambdaパッケージ
 
-## 方針
-
-- ユーザーアクセスごとにスクレイピングしない
-- 定期実行で取得し、DBへ保存する
-- 画面/APIはDBを見る
-- 公式URLと最終取得日時を必ず表示する
-- WAF / CSPM / Prowler の実験台として運用する
-
-## 手動イベントの公開
-
-```text
-data/manual_events.json（Git管理）
-  ↓ Lambda ZIPへ同梱
-Publisher Lambda
-  ├─ DynamoDBの自動取得イベント
-  └─ 手動イベント
-  ↓ 重複排除・公開対象の絞り込み
-S3 events.json / index.html / sitemap.xml
-```
-
-手動イベントはMVPではDynamoDBへ複製せず、Git管理JSONを正本とする。
+`ListSources`、`ScraperWorker`、`Publisher`は、共通のアプリケーションパッケージをそれぞれのHandlerで実行します。取得対象や共通テンプレートを変更した場合は、3つのWorkflow Lambdaを同じmainから更新し、定時実行前に取得対象・公開ページ・S3原本を確認します。
