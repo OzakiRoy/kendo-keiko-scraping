@@ -3958,7 +3958,10 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertEqual("18:00", event["end_time"])
         self.assertEqual("浜北武道館（中瀬）", event["venue"])
         self.assertEqual("静岡県", event["area"])
-        self.assertIsNone(event["address"])
+        self.assertEqual(
+            "〒434-0024 静岡県浜松市浜名区竜南26",
+            event["address"],
+        )
         self.assertIsNone(event["access"])
         self.assertEqual("無料", event["fee"])
         self.assertEqual("anyone", event["participation_type"])
@@ -3973,7 +3976,7 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertEqual("2026-12-27T10:19:24+09:00", event["verified_at"])
         self.assertEqual("2026-12-30", event["review_due_at"])
         self.assertIn("どなたでも参加可", event["raw_note"])
-        self.assertIn("住所・アクセス・申込方法は投稿で確認できない", event["raw_note"])
+        self.assertIn("会場住所は浜松市公式の浜北武道館案内で確認", event["raw_note"])
 
         self.assertEqual([event], select_events(events, "keiko"))
         self.assertEqual([], select_events(events, "renseikai"))
