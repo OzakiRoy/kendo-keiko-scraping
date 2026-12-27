@@ -1781,7 +1781,7 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertEqual("open_keiko", organization.event_type)
         self.assertEqual("unknown", organization.default_participation_type)
         self.assertIsNone(organization.default_application_required)
-        self.assertEqual(5, len(events))
+        self.assertEqual(7, len(events))
 
         event = events[0]
         self.assertEqual(
@@ -1822,7 +1822,15 @@ class ManualEventDataTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("<h3>一風会</h3>", index_html)
 
-        added = {event["event_date"]: event for event in events if event["event_date"] != "2026-09-19"}
+        added = {
+            event["event_date"]: event
+            for event in events
+            if event["event_date"] not in {
+                "2026-09-19",
+                "2027-01-09",
+                "2027-01-17",
+            }
+        }
         self.assertEqual(
             {"2026-10-25", "2026-11-02", "2026-11-21", "2026-12-10"},
             set(added),
@@ -3935,6 +3943,58 @@ class ManualEventDataTests(unittest.TestCase):
             Path(__file__).resolve().parents[1] / "public" / "index.html"
         ).read_text(encoding="utf-8")
         self.assertIn("<h3>慈心塾（じしんじゅく）</h3>", index_html)
+
+    def test_waguri_kendo_january_open_keiko_events_are_valid(self) -> None:
+        organization = find_organization(load_organizations(), "waguri_kendo")
+        self.assertEqual("一風会", organization.name)
+        self.assertEqual("埼玉県", organization.area)
+        self.assertEqual("https://www.instagram.com/waguri_kendo/", organization.website_url)
+
+        events = {
+            event["event_id"]: event
+            for event in load_manual_events()
+            if event["organization_id"] == "waguri_kendo"
+            and event["event_id"]
+            in {
+                "waguri_kendo-20270109-1930-6baf1463",
+                "waguri_kendo-20270117-1500-39135a9d",
+            }
+        }
+        self.assertEqual(2, len(events))
+        expected = {
+            "waguri_kendo-20270109-1930-6baf1463":
+                ("2027-01-09", "土", "19:30", "21:30", "2027-01-08"),
+            "waguri_kendo-20270117-1500-39135a9d":
+                ("2027-01-17", "日", "15:00", "17:00", "2027-01-16"),
+        }
+        for event_id, (date, weekday, start, end, review_due) in expected.items():
+            event = events[event_id]
+            self.assertEqual("一風会 オープン稽古", event["title"])
+            self.assertEqual("open_keiko", event["event_type"])
+            self.assertEqual(date, event["event_date"])
+            self.assertEqual(weekday, event["weekday"])
+            self.assertEqual(start, event["start_time"])
+            self.assertEqual(end, event["end_time"])
+            self.assertEqual("越谷市立総合体育館 2階 武道場", event["venue"])
+            self.assertEqual("埼玉県", event["area"])
+            self.assertEqual(
+                "〒343-0011 埼玉県越谷市増林二丁目33番地",
+                event["address"],
+            )
+            self.assertEqual("駐車場あり", event["access"])
+            self.assertEqual("1人300円", event["fee"])
+            self.assertEqual("contact_required", event["participation_type"])
+            self.assertFalse(event["application_required"])
+            self.assertEqual(
+                "https://www.instagram.com/p/DhaG_idTCM6/",
+                event["source_url"],
+            )
+            self.assertEqual("2026-12-27T10:11:46+09:00", event["verified_at"])
+            self.assertEqual(review_due, event["review_due_at"])
+            self.assertEqual("active", event["status"])
+            self.assertIn("駐車場あり", event["raw_note"])
+            self.assertIn("事前連絡必須", event["raw_note"])
+            self.assertIn("申込必須ではない", event["raw_note"])
 
 
 if __name__ == "__main__":
