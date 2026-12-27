@@ -3977,11 +3977,14 @@ class ManualEventDataTests(unittest.TestCase):
             self.assertEqual(end, event["end_time"])
             self.assertEqual("越谷市立総合体育館 2階 武道場", event["venue"])
             self.assertEqual("埼玉県", event["area"])
-            self.assertIsNone(event["address"])
+            self.assertEqual(
+                "〒343-0011 埼玉県越谷市増林二丁目33番地",
+                event["address"],
+            )
             self.assertEqual("駐車場あり", event["access"])
             self.assertEqual("1人300円", event["fee"])
             self.assertEqual("contact_required", event["participation_type"])
-            self.assertTrue(event["application_required"])
+            self.assertFalse(event["application_required"])
             self.assertEqual(
                 "https://www.instagram.com/p/DhaG_idTCM6/",
                 event["source_url"],
@@ -3990,7 +3993,8 @@ class ManualEventDataTests(unittest.TestCase):
             self.assertEqual(review_due, event["review_due_at"])
             self.assertEqual("active", event["status"])
             self.assertIn("駐車場あり", event["raw_note"])
-            self.assertIn("事前連絡を申込必須", event["raw_note"])
+            self.assertIn("事前連絡必須", event["raw_note"])
+            self.assertIn("申込必須ではない", event["raw_note"])
 
 
 if __name__ == "__main__":
