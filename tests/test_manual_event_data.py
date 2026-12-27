@@ -3981,5 +3981,6 @@ class ManualEventDataTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("<h3>慈心塾（じしんじゅく）</h3>", index_html)
 
+
 if __name__ == "__main__":
     unittest.main()
