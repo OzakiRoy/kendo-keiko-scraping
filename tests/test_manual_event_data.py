@@ -3094,6 +3094,50 @@ class ManualEventDataTests(unittest.TestCase):
         self.assertEqual([event], select_events(events, "renseikai"))
         self.assertEqual([], select_events(events, "keiko"))
 
+    def test_sempuu_year_end_keiko_is_valid_and_listed_as_keiko(self) -> None:
+        organization = find_organization(load_organizations(), "sempuu")
+        self.assertEqual("Sempuu 旋風", organization.name)
+        self.assertEqual("静岡県", organization.area)
+        self.assertEqual("https://www.sempuu.net/", organization.website_url)
+
+        events = [
+            event
+            for event in load_manual_events()
+            if event["event_id"] == "sempuu-20261231-1700-26021ee6"
+        ]
+        self.assertEqual(1, len(events))
+        event = events[0]
+        self.assertEqual("旋風 稽古納め", event["title"])
+        self.assertEqual("open_keiko", event["event_type"])
+        self.assertEqual("2026-12-31", event["event_date"])
+        self.assertEqual("木", event["weekday"])
+        self.assertEqual("17:00", event["start_time"])
+        self.assertEqual("18:00", event["end_time"])
+        self.assertEqual("浜北武道館（中瀬）", event["venue"])
+        self.assertEqual("静岡県", event["area"])
+        self.assertEqual(
+            "〒434-0024 静岡県浜松市浜名区竜南26",
+            event["address"],
+        )
+        self.assertIsNone(event["access"])
+        self.assertEqual("無料", event["fee"])
+        self.assertEqual("anyone", event["participation_type"])
+        self.assertFalse(event["application_required"])
+        self.assertEqual(
+            "https://www.instagram.com/p/DhZAjVmTbSW/",
+            event["source_url"],
+        )
+        self.assertEqual("official_site", event["source_type"])
+        self.assertEqual("manual", event["update_mode"])
+        self.assertEqual("active", event["status"])
+        self.assertEqual("2026-12-27T10:19:24+09:00", event["verified_at"])
+        self.assertEqual("2026-12-30", event["review_due_at"])
+        self.assertIn("どなたでも参加可", event["raw_note"])
+        self.assertIn("会場住所は浜松市公式の浜北武道館案内で確認", event["raw_note"])
+
+        self.assertEqual([event], select_events(events, "keiko"))
+        self.assertEqual([], select_events(events, "renseikai"))
+
     def test_oyaji_renseikai_event_is_valid_and_listed_as_renseikai(
         self,
     ) -> None:
@@ -3936,51 +3980,6 @@ class ManualEventDataTests(unittest.TestCase):
             Path(__file__).resolve().parents[1] / "public" / "index.html"
         ).read_text(encoding="utf-8")
         self.assertIn("<h3>慈心塾（じしんじゅく）</h3>", index_html)
-
-    def test_sempuu_year_end_keiko_is_valid_and_listed_as_keiko(self) -> None:
-        organization = find_organization(load_organizations(), "sempuu")
-        self.assertEqual("Sempuu 旋風", organization.name)
-        self.assertEqual("静岡県", organization.area)
-        self.assertEqual("https://www.sempuu.net/", organization.website_url)
-
-        events = [
-            event
-            for event in load_manual_events()
-            if event["event_id"] == "sempuu-20261231-1700-26021ee6"
-        ]
-        self.assertEqual(1, len(events))
-        event = events[0]
-        self.assertEqual("旋風 稽古納め", event["title"])
-        self.assertEqual("open_keiko", event["event_type"])
-        self.assertEqual("2026-12-31", event["event_date"])
-        self.assertEqual("木", event["weekday"])
-        self.assertEqual("17:00", event["start_time"])
-        self.assertEqual("18:00", event["end_time"])
-        self.assertEqual("浜北武道館（中瀬）", event["venue"])
-        self.assertEqual("静岡県", event["area"])
-        self.assertEqual(
-            "〒434-0024 静岡県浜松市浜名区竜南26",
-            event["address"],
-        )
-        self.assertIsNone(event["access"])
-        self.assertEqual("無料", event["fee"])
-        self.assertEqual("anyone", event["participation_type"])
-        self.assertFalse(event["application_required"])
-        self.assertEqual(
-            "https://www.instagram.com/p/DhZAjVmTbSW/",
-            event["source_url"],
-        )
-        self.assertEqual("official_site", event["source_type"])
-        self.assertEqual("manual", event["update_mode"])
-        self.assertEqual("active", event["status"])
-        self.assertEqual("2026-12-27T10:19:24+09:00", event["verified_at"])
-        self.assertEqual("2026-12-30", event["review_due_at"])
-        self.assertIn("どなたでも参加可", event["raw_note"])
-        self.assertIn("会場住所は浜松市公式の浜北武道館案内で確認", event["raw_note"])
-
-        self.assertEqual([event], select_events(events, "keiko"))
-        self.assertEqual([], select_events(events, "renseikai"))
-
 
 if __name__ == "__main__":
     unittest.main()
